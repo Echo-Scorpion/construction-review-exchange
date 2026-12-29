@@ -6,23 +6,32 @@ dialog{
 dialog::backdrop{background:#09243277}
 dialog.wide{width:min(1150px,96vw)}
 dialog.editing{width:min(640px,94vw)}
-.dialog-header,.dialog-footer{background:white;position:sticky;z-index:2;padding:15px 22px}
-.dialog-header{justify-content:space-between;border-bottom:1px solid var(--edge);top:0}
+.dialog-header,.dialog-footer{background:white;flex:none;padding:15px 22px}
+.dialog-header{position:sticky;z-index:2;justify-content:space-between;border-bottom:1px solid var(--edge);top:0}
 .dialog-header h2{font-size:21px}
-.dialog-body{padding:21px 23px 24px}
-.dialog-body>*+*,form>*+*{margin-top:16px}
+.dialog-body,.editor-fields{padding:21px 23px 24px}
+.dialog-body>*+*,.editor-fields>*+*{margin-top:16px}
+/* Keep focusable fields in the space between the title and the actions.
+   On short screens let the whole editor scroll together. */
+.editing .dialog-header{position:static}
+.editing .dialog-body{display:contents}
+@media(min-height:480px){
+  dialog.editing[open],#editor{display:flex;flex-direction:column}
+  #editor{min-height:0}
+  .editor-fields{overflow-y:auto;scroll-padding-block:8px}
+}
 .dialog-body h3{font-size:17px;margin-bottom:12px;font-weight:650}
 .dialog-body label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:6px}
 .dialog-body :is(input,select,textarea){font-size:16px;font-weight:400;width:100%}
 .dialog-body input[type=checkbox]{width:19px;height:19px}
 .two,.coords,.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .coords{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin:13px 0}
-.dialog-footer{position:sticky;bottom:0;justify-content:flex-end;flex-wrap:wrap;margin-inline:-23px;margin-bottom:-24px;border-top:1px solid var(--edge)}
+.dialog-footer{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--edge)}
 .dialog-footer #result{position:static;flex:1 0 100%;max-height:22dvh;overflow:auto;font-size:14px;padding:8px}
 .dialog-footer [data-action=recovery]{flex-basis:100%}
 .dialog-footer [hidden]{display:none}
 .dialog-footer small{margin-right:auto}
-.dialog-footer button{flex-shrink:0}
+.dialog-footer button{flex-shrink:0;max-width:100%}
 .dialog-body .consent{flex-direction:row;align-items:center;gap:9px;padding:10px 0}
 fieldset{min-width:0;border:1px solid #ced9dc;padding:13px;border-radius:10px}
 legend{font-weight:600;padding:0 6px;max-width:100%}
@@ -119,10 +128,10 @@ fieldset label{margin-top:9px}
   .compare-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:655px){
-  .top{display:grid;grid-template-columns:1fr auto;padding:10px 13px}
-  .brand{font-size:18px}.brand svg{width:25px;height:29px}
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:10px 13px}
+  .brand{font-size:18px;white-space:normal}.brand svg{flex:none;width:25px;height:29px}
   .roles{order:1}.roles button{font-size:13px;padding:6px 9px;min-height:32px}
-  .top .actions{grid-column:1/-1;margin-left:0;justify-content:flex-end}
+  .top .actions{grid-column:1/-1;margin-left:0;justify-content:flex-end;flex-wrap:wrap}
   .top .drafts{margin-right:auto}
   .top button,.mobile-nav button,.client-nav button{font-size:14px}
   .storage{margin:0;flex-basis:100%}
@@ -146,8 +155,8 @@ fieldset label{margin-top:9px}
   .inspector{padding:17px}
   dialog,.editing{max-height:95dvh}
   .dialog-header{padding:8px 13px}
-  .dialog-body{padding:15px}
-  .dialog-footer{padding:10px 13px;gap:6px;margin-inline:-15px;margin-bottom:-15px;flex-wrap:wrap}
+  .dialog-body,.editor-fields{padding:15px}
+  .dialog-footer{padding:10px 13px;gap:6px}
   .dialog-footer button{font-size:14px;padding-inline:11px}
   .dialog-footer small{flex:1 0 100%}
   .dialog-header h2{font-size:19px}

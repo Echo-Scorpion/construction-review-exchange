@@ -17,25 +17,26 @@ const page=await context.newPage();
 page.on('pageerror',e=>errors.push(String(e)));
 page.setDefaultTimeout(15000);
 const button=name=>page.getByRole('button',{name,exact:true});
-async function tabThroughCapture() {
-  // The modal has fixed controls. Checking focus alone misses fields that
-  // have scrolled underneath the header or the action buttons.
+async function tabThroughCapture(key='Tab') {
+  // A focused control can still be covered. Hit-test after each real keypress
+  // without scrolling the control into view on behalf of the user.
   const seen=new Set(),hidden=[];
   await button('Close').focus();
   for(let i=0;i<32;i++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(key);
     const {id,visible}=await page.evaluate(()=>{
       const el=document.activeElement;
       const rect=el.getBoundingClientRect();
       const mid=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-      return {id:el.name || el.dataset.action || el.tagName,
+      return {id:el.name || el.dataset.action || (el.type==='submit'?'submit':el.tagName),
         visible:!!el.closest('dialog') && (mid===el||el.contains(mid))};
     });
     seen.add(id);
     if (!visible) hidden.push(id);
     if (id==='close') break;
   }
-  for(const key of ['title','text','feature','checked','discard','close']) assert.ok(seen.has(key),key);
+  for(const field of ['author','trade','title','text','feature','x','y','snapshot','description',
+    'SUMMARY','checked','discard','submit','close']) assert.ok(seen.has(field),key+' missed '+field);
   return hidden;
 }
 const inspect=async name=>{
@@ -80,7 +81,12 @@ try {
   await page.screenshot({path:output+'/narrow.png',fullPage:true});
   await button('Add issue').click();
   await inspect('capture');
+  for(const selector of ['dialog[open]','.editor-fields']) {
+    const {scroll,width}=await page.locator(selector).evaluate(el=>({scroll:el.scrollWidth,width:el.clientWidth}));
+    assert.ok(scroll<=width,selector+' overflows '+scroll+'/'+width);
+  }
   const obscured=await tabThroughCapture();
+  const reverseObscured=await tabThroughCapture('Shift+Tab');
   const hint=page.locator('#coordinate-entry > p');
   await hint.evaluate(e=>e.scrollIntoView({block:'center'}));
   await page.screenshot({path:output+'/capture.png'});
@@ -90,8 +96,9 @@ try {
     const result=await window.axe.run(e,{runOnly:['color-contrast']});
     return {visible:e===hit||e.contains(hit),passed:result.passes.map(p=>p.id)};
   });
-  console.log('Narrow form',JSON.stringify({obscured,contrast}));
+  console.log('Narrow form',JSON.stringify({obscured,reverseObscured,contrast}));
   assert.deepEqual(obscured,[]);
+  assert.deepEqual(reverseObscured,[]);
   assert.deepEqual(contrast,{visible:true,passed:['color-contrast']});
   await page.keyboard.press('Escape');
   await page.setViewportSize({width:1024,height:760});

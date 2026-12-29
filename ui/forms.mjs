@@ -136,6 +136,7 @@ export function editor(draft,v,item) {
   const field=isComment?'text':'reason';
   const trades=[...new Set(['General',...v.packet.events.map(e=>e.trade)])];
   return `<form id="editor">
+    <div class="editor-fields">
     ${recorded?'<p class="notice">This entry ID is already in history. Compare your text before discarding this draft. Use a new entry for further changes.</p>':''}
     ${changed?'<p class="notice">The original source has changed. Copy your text and create a new review on the verified source. This draft cannot place a mark.</p>':''}
     ${outdated?'<p class="notice">Another reviewer changed this location. Copy your reason and start again after reviewing the new history.</p>':''}
@@ -162,6 +163,7 @@ export function editor(draft,v,item) {
         <button type="button" data-action="remove-image">Remove photo</button>
       </div></details>`:''}
     ${isPlace && !stale?`<label class="consent"><input type="checkbox" name="checked" required>I checked this location on revision ${h(item.source.revision)}</label>`:''}
+    </div>
     <div class="dialog-footer">
       <button type="button" data-action="recovery" hidden>Download recovery file</button>
       <small id="draft-state" role="status"></small>
