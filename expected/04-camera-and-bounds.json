@@ -1,0 +1,16 @@
+{
+  "status": "review",
+  "project": "ROOM-7",
+  "revision": "02",
+  "current": [],
+  "quarantined": [
+    {
+      "id": "N1",
+      "code": "invalid_camera"
+    },
+    {
+      "id": "N3",
+      "code": "out_of_bounds"
+    }
+  ]
+}

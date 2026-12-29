@@ -1,0 +1,58 @@
+{
+  "project": "ROOM-7",
+  "axes": "RH_Z_UP",
+  "notes": [
+    {
+      "id": "N1",
+      "revision": "02",
+      "unit": "cm",
+      "pin": [
+        100,
+        300,
+        150
+      ],
+      "eye": [
+        100,
+        100,
+        150
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Move the wall shelf?"
+    },
+    {
+      "id": "N1",
+      "revision": "02",
+      "unit": "cm",
+      "pin": [
+        100,
+        300,
+        150
+      ],
+      "eye": [
+        100,
+        100,
+        150
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Move the wall shelf?"
+    }
+  ]
+}

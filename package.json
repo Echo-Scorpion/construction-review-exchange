@@ -1,0 +1,107 @@
+{
+  "name": "construction-review-exchange",
+  "version": "0.1.0",
+  "description": "Offline revision-aware review for models, drawings and field images",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./room": "./src/room.mjs",
+    "./bcf": "./src/bcf.mjs"
+  },
+  "bin": {
+    "room-review": "./cli.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "docs/images/room-revision.png",
+    "docs/images/bracket-comparison.png",
+    "cli.mjs",
+    "src/index.mjs",
+    "src/json.mjs",
+    "src/comment-id.mjs",
+    "src/room.mjs",
+    "src/review.mjs",
+    "src/schema.mjs",
+    "src/file.mjs",
+    "src/location.mjs",
+    "src/bcf.mjs",
+    "src/bcf-read.mjs",
+    "src/bcf-write.mjs",
+    "verify.py",
+    "demo.mjs",
+    "SPEC.md",
+    "docs/contract.md",
+    "docs/quickstart.md",
+    "docs/interchange.md",
+    "docs/verification.md",
+    "dist/THIRD-PARTY-NOTICES.txt",
+    "dist/pilot-sources.json",
+    "dist/review.schema.json",
+    "dist/review.html",
+    "dist/examples/room.review.json",
+    "dist/examples/bracket.review.json",
+    "dist/examples/field.review.json",
+    "examples/01-mixed-revisions/model.json",
+    "examples/01-mixed-revisions/notes.json",
+    "expected/01-mixed-revisions.json",
+    "examples/02-wrong-project/model.json",
+    "examples/02-wrong-project/notes.json",
+    "expected/02-wrong-project.json",
+    "examples/03-duplicate-id/model.json",
+    "examples/03-duplicate-id/notes.json",
+    "expected/03-duplicate-id.json",
+    "examples/04-camera-and-bounds/model.json",
+    "examples/04-camera-and-bounds/notes.json",
+    "expected/04-camera-and-bounds.json",
+    "examples/05-equivalent-positions/model.json",
+    "examples/05-equivalent-positions/notes.json",
+    "expected/05-equivalent-positions.json",
+    "examples/06-unknown-units/model.json",
+    "examples/06-unknown-units/notes.json",
+    "expected/06-unknown-units.json"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/bcf-origin.test.mjs tests/bcf.test.mjs tests/drawing-contrast.test.mjs tests/dual-delivery.test.mjs tests/file.test.mjs tests/forms.test.mjs tests/pilot.test.mjs tests/precision.test.mjs tests/projection.test.mjs tests/review.test.mjs tests/room-boundaries.test.mjs tests/room.test.mjs tests/schema.test.mjs tests/workspace.test.mjs",
+    "test:cases": "python verify.py --run node cli.mjs",
+    "build": "node scripts/build.mjs",
+    "test:browser": "node scripts/browser.mjs && node scripts/recovery.mjs && node scripts/exchange.mjs && node scripts/keyboard.mjs && node scripts/a11y.mjs",
+    "bundle": "python -B scripts/bundle.py",
+    "test:clean": "python -B scripts/check-source.py",
+    "test:interop": "python -B interop/sources.py && node interop/generate.mjs && python -B interop/reader.py && node interop/viewers.mjs && python -B interop/reader.py --viewers && node interop/proof.mjs",
+    "test:pack": "python -B scripts/check-package.py",
+    "verify": "python verify.py && npm run test:cases && npm test && npm run build && node demo.mjs && npm run test:browser && npm run test:pack && npm run bundle",
+    "verify:all": "npm run verify && npm run test:clean && npm run test:interop"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "ajv": "8.21.0",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "jpeg-js": "0.4.4",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0"
+  },
+  "author": "Echo-Scorpion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Echo-Scorpion/construction-review-exchange.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Echo-Scorpion/construction-review-exchange/issues"
+  },
+  "homepage": "https://github.com/Echo-Scorpion/construction-review-exchange#readme"
+}

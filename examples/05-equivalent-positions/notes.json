@@ -1,0 +1,58 @@
+{
+  "project": "ROOM-7",
+  "axes": "RH_Z_UP",
+  "notes": [
+    {
+      "id": "N1",
+      "revision": "02",
+      "unit": "mm",
+      "pin": [
+        1000,
+        3000,
+        1500
+      ],
+      "eye": [
+        1000,
+        1000,
+        1500
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Move the wall shelf?"
+    },
+    {
+      "id": "N3",
+      "revision": "02",
+      "unit": "mm",
+      "pin": [
+        3000,
+        4000,
+        1600
+      ],
+      "eye": [
+        3000,
+        1500,
+        1600
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Door sign, east side."
+    }
+  ]
+}

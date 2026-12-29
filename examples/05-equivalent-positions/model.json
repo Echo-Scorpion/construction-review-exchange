@@ -1,0 +1,10 @@
+{
+  "project": "ROOM-7",
+  "revision": "02",
+  "axes": "RH_Z_UP",
+  "bounds_mm": [
+    6000,
+    4000,
+    3000
+  ]
+}

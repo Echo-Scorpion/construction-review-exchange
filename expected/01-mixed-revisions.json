@@ -1,0 +1,63 @@
+{
+  "status": "review",
+  "project": "ROOM-7",
+  "revision": "02",
+  "current": [
+    {
+      "id": "N1",
+      "revision": "02",
+      "pin_mm": [
+        1000,
+        3000,
+        1500
+      ],
+      "eye_mm": [
+        1000,
+        1000,
+        1500
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Move the wall shelf?"
+    },
+    {
+      "id": "N3",
+      "revision": "02",
+      "pin_mm": [
+        3000,
+        4000,
+        1600
+      ],
+      "eye_mm": [
+        3000,
+        1500,
+        1600
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "text": "Door sign, east side."
+    }
+  ],
+  "quarantined": [
+    {
+      "id": "N2",
+      "code": "revision_mismatch"
+    }
+  ]
+}

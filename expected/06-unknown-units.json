@@ -1,0 +1,12 @@
+{
+  "status": "review",
+  "project": "ROOM-7",
+  "revision": "02",
+  "current": [],
+  "quarantined": [
+    {
+      "id": "N1",
+      "code": "unknown_unit"
+    }
+  ]
+}

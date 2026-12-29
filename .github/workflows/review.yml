@@ -1,0 +1,56 @@
+name: Review exchange
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REVIEW_BROWSER: chromium
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Check the dependency-free README example
+        run: |
+          node cli.mjs examples/01-mixed-revisions > "$RUNNER_TEMP/actual.json"
+          cat "$RUNNER_TEMP/actual.json"
+          python - "$RUNNER_TEMP/actual.json" <<'PY'
+          import json, pathlib, sys
+          actual = pathlib.Path(sys.argv[1]).read_text(encoding="utf8")
+          readme = pathlib.Path("README.md").read_text(encoding="utf8")
+          assert actual == readme.split("```json\n", 1)[1].split("```", 1)[0]
+          assert json.loads(actual) == json.loads(pathlib.Path("expected/01-mixed-revisions.json").read_bytes())
+          PY
+      - name: Install locked tools and matching Chromium
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Check cases, unit tests, browser, accessibility, npm package and offline ZIP
+        run: npm run verify
+      - name: Rebuild from clean inputs with the network disabled for npm
+        run: npm run test:clean
+      - name: Install the independent readers
+        run: |
+          npm ci --prefix interop --ignore-scripts --no-audit --no-fund
+          python -m pip install --require-hashes --only-binary=:all: --target work/interop-py -r interop/requirements.txt
+      - name: Check BCF schemas and round trips through independent tools
+        run: npm run test:interop

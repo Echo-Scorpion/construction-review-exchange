@@ -1,0 +1,42 @@
+import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launchBrowser } from './browser-support.mjs';
+
+const parent=process.argv[2];
+assert.ok(parent,'Run via scripts/bundle.py');
+const url=name=>pathToFileURL(resolve(parent,name)).href;
+const browser=await launchBrowser();
+const ctx=await browser.newContext({offline:true,acceptDownloads:true,viewport:{width:1232,height:840}});
+ctx.setDefaultTimeout(30000);
+const errors=[];
+ctx.on('page',page=>page.on('pageerror',error=>errors.push(error.message)));
+ctx.on('requestfailed',request=>{if (request.url().startsWith('file:')) errors.push('Unavailable local asset')});
+ctx.on('request',request=>{if (/^https?:/.test(request.url())) errors.push('External request')});
+const p=await ctx.newPage();
+p.on('pageerror',error=>errors.push(error.message));
+const button=name=>p.getByRole('button',{name,exact:true});
+const go=async name=>p.goto(url(name));
+try {
+  await go('standalone.html');
+  await p.locator('[data-ready]').waitFor();
+  await button('Open').click();
+  await p.locator('#review-file').setInputFiles(resolve(parent,'exchange/examples/bracket.review.json'));
+  await p.getByText(/0 new entries/).waitFor();
+  await button('Merge review').click();
+  await p.locator('dialog').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#revision').inputValue(),'bracket-D');
+  assert.equal(await p.locator('[data-pin=D1]').count(),0);
+  await button('Open original').click();
+  await p.locator('[data-pin=D1]').waitFor();
+  assert.equal(await p.locator('#revision').inputValue(),'bracket-C');
+  await button('Export').click();
+  const [file]=await Promise.all([p.waitForEvent('download'),button('Engineering summary').click()]);
+  const summary=JSON.parse(await readFile(await file.path(),'utf8'));
+  assert.deepEqual(Object.keys(summary).sort(),['artifacts','evidence','history','issue','project','purpose']);
+  assert.equal(summary.purpose,'review_only');
+  assert.equal(summary.history[0].source,'bracket-C');
+  console.log('Standalone file from the ZIP withheld D1 on D, restored C and exported a review-only summary.');
+  assert.deepEqual(errors,[]);
+} finally {await browser.close()}
